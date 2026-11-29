@@ -220,6 +220,94 @@
             color: #B91C1C;
         }
         
+        /* ★ 사전 제출 목록 대조 (선택 기능) */
+        .prelist-section {
+            margin-bottom: 30px;
+            border: 1.5px solid #202844;
+            border-radius: 12px;
+            padding: 16px 20px;
+        }
+        .prelist-section summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: #202844;
+        }
+        .prelist-section summary span { font-weight: 400; color: #666; font-size: 0.9rem; }
+        .prelist-section .input-label { margin-top: 18px; }
+        .prelist-input {
+            width: 100%;
+            min-height: 140px;
+            padding: 14px;
+            border: 2px solid #202844;
+            border-radius: 0;
+            font-size: 15px;
+            resize: vertical;
+            font-family: inherit;
+            line-height: 1.6;
+            background: #FAFBFF;
+        }
+        .check-buttons { display: flex; gap: 8px; margin-bottom: 10px; }
+        .btn-small {
+            padding: 8px 14px;
+            border: 1.5px solid #202844;
+            border-radius: 6px;
+            background: #FFFFFF;
+            color: #202844;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .btn-small:hover { background: #EBEBEB; }
+        .pre-check {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            padding: 10px 8px;
+            border-bottom: 1px solid #EBEBEB;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #1a1a1a;
+            cursor: pointer;
+        }
+        .pre-check input { width: 18px; height: 18px; margin-top: 3px; flex-shrink: 0; accent-color: #202844; }
+        .pre-check.checked { background: #FAFBFF; font-weight: 600; }
+
+        .save-row { display: flex; gap: 8px; margin-bottom: 25px; }
+        .name-input {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 12px;
+            border: 1.5px solid #202844;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: inherit;
+        }
+        .saved-meta { text-align: center; color: #202844; margin-bottom: 25px; line-height: 1.8; }
+        .saved-meta strong { font-size: 1.3rem; }
+        .prelist-input:focus { outline: none; box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.08); }
+        .prelist-hint { font-size: 0.85rem; color: #666; margin-top: 8px; line-height: 1.6; }
+
+        .compare-summary {
+            margin-top: 22px;
+            padding-top: 20px;
+            border-top: 1px solid #DCDCDC;
+            font-size: 1rem;
+            line-height: 1.9;
+            color: #1a1a1a;
+            text-align: left;
+        }
+        .compare-summary strong { color: #202844; }
+
+        .prelist-info { padding: 6px 0 0; font-size: 14px; color: #202844; }
+        .prelist-info.new { font-weight: 600; }
+        .prelist-info.maybe { color: #666; }
+        .prelist-info .pre-text { display: block; margin-top: 4px; color: #666; font-weight: 400; }
+
+        .uncited-box { margin-top: 10px; }
+        .uncited-box summary { cursor: pointer; font-weight: 600; color: #202844; margin-bottom: 10px; }
+        .uncited-box li { margin: 0 0 8px 20px; line-height: 1.6; color: #1a1a1a; font-size: 14px; }
+
         @media (max-width: 600px) {
             .container { padding: 25px; }
             .header-logo { 
@@ -256,7 +344,27 @@
 한 줄에 하나씩, 또는 전체를 그대로 붙여넣으세요."
             ></textarea>
         </div>
-        
+
+        <details class="prelist-section" id="prelistSection">
+            <summary>사전 제출 목록과 대조하기 <span>(선택)</span></summary>
+
+            <label class="input-label" for="prelistInput">학생이 미리 제출한 문헌 목록 전체:</label>
+            <textarea
+                class="prelist-input"
+                id="prelistInput"
+                placeholder="학기 초에 제출한 문헌 목록을 붙여넣으세요. 한 줄에 하나씩."
+            ></textarea>
+            <div id="prelistCheckArea" style="display: none;">
+                <label class="input-label">먼저 볼 문헌에 체크하세요: <span id="priorityCount" style="font-weight:400; color:#666;"></span></label>
+                <div class="check-buttons">
+                    <button type="button" class="btn-small" onclick="checkTopFive()">위에서 5개 체크</button>
+                    <button type="button" class="btn-small" onclick="uncheckAll()">모두 해제</button>
+                </div>
+                <div id="prelistChecklist"></div>
+                <p class="prelist-hint">줄 앞에 ★, ✓, ☑, [x] 표시가 있던 문헌은 미리 체크됩니다. 목록을 고치려면 위 입력창에서 고치세요.</p>
+            </div>
+        </details>
+
         <div class="button-group">
             <button class="btn btn-primary" onclick="checkAllCitations()">
                 검증 시작
@@ -276,6 +384,10 @@
         
         <div class="results" id="results">
             <div class="summary-box" id="summaryBox"></div>
+            <div class="save-row">
+                <input type="text" id="studentName" class="name-input" placeholder="학생 이름 (선택)">
+                <button type="button" class="btn-small" onclick="downloadResults()">결과 저장</button>
+            </div>
             <h3 style="margin-bottom: 20px;">상세 검증 결과:</h3>
             <div id="resultsList"></div>
         </div>
@@ -284,6 +396,8 @@
             <h3>💡 사용 안내</h3>
             <ul style="margin-left: 20px; line-height: 2;">
                 <li>참고문헌 전체를 위 입력창에 붙여넣고 "검증 시작" 버튼을 누르세요. 각 문헌에 대해 Google 및 Google Scholar 검색 링크가 제공됩니다.</li>
+                <li>학기 초에 문헌 목록을 미리 받았다면 "사전 제출 목록과 대조하기"를 열어 함께 붙여넣으세요. 문헌마다 사전 목록에 있었는지가 검증 결과와 함께 표시됩니다.</li>
+                <li>검증 결과는 학생 이름을 적고 "결과 저장"을 누르면 파일로 내려받을 수 있습니다.</li>
                 <li>입력된 내용은 서버에 저장되지 않습니다.</li>
                 <li>검증 결과에 표시되는 패턴은 AI 생성 가능성을 나타냅니다.</li>
                 <li>검증 결과는 참고자료이며, 최종 판단은 사용자의 몫입니다.</li>
@@ -3423,14 +3537,233 @@
             }
             
             const flaggedCount = results.filter(r => r.patterns.length > 0 || r.isSuspicious).length;
-            
-            displayResults(results, flaggedCount, yearDistribution, serialNumberUsage);
+
+            // ★ 사전 제출 목록이 입력된 경우에만 대조 (없으면 기존과 동일하게 동작)
+            syncPrelist();
+            const comparison = compareWithPrelist(results, prelistItems);
+
+            displayResults(results, flaggedCount, yearDistribution, serialNumberUsage, comparison);
             
             document.getElementById('loading').style.display = 'none';
             document.getElementById('results').style.display = 'block';
         }
         
-        function displayResults(results, flaggedCount, yearDist, serialNum) {
+        // ============================================================
+        // ★ 사전 제출 목록 대조
+        //   숫자를 바꾸면 판정이 달라집니다. 직접 고쳐 보세요.
+        // ============================================================
+        const compareSettings = {
+            matchThreshold: 0.72,   // 이 이상이면 "일치"
+            maybeThreshold: 0.50,   // 이 이상이면 "비슷함 — 직접 확인", 미만이면 "사전 목록에 없음"
+            minTitleLength: 6       // 제목이 이보다 짧으면 '포함 여부'로는 판정하지 않음
+        };
+
+        const priorityMarker = /^\s*(?:[★☆✓✔☑■●◆▶√]\s*|\[[xXvV✓✔]\]\s*|\([vV✓✔]\)\s*|\*\s*|[vV]\s+)/;
+        const emptyCheckbox = /^\s*(?:[☐□]|\[\s?\])\s*/;
+        const serialPrefix = /^\s*(?:\d+[\.\)]|\[\d+\]|\(\d+\))\s*/;
+
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // 글자와 숫자만 남김 (띄어쓰기·문장부호·괄호 차이를 무시하기 위해)
+        function normalizeForCompare(text) {
+            return (text || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+        }
+
+        function isForeignCitation(text) {
+            return !/[가-힣]/.test(text);
+        }
+
+        // 두 글자씩 끊어서 얼마나 겹치는지 (0~1)
+        function bigramSimilarity(a, b) {
+            if (!a || !b) return 0;
+            if (a === b) return 1;
+            if (a.length < 2 || b.length < 2) return 0;
+            const counts = new Map();
+            for (let i = 0; i < a.length - 1; i++) {
+                const g = a.substring(i, i + 2);
+                counts.set(g, (counts.get(g) || 0) + 1);
+            }
+            let overlap = 0;
+            for (let i = 0; i < b.length - 1; i++) {
+                const g = b.substring(i, i + 2);
+                const n = counts.get(g) || 0;
+                if (n > 0) { overlap++; counts.set(g, n - 1); }
+            }
+            return (2 * overlap) / (a.length - 1 + b.length - 1);
+        }
+
+        function citationSimilarity(a, b) {
+            const s = compareSettings;
+            const contains = (title, full) =>
+                title.length >= s.minTitleLength && full.includes(title);
+
+            // 한쪽 제목이 다른 쪽 서지 안에 그대로 들어 있으면 같은 문헌으로 봄
+            if (a.normTitle && contains(a.normTitle, b.normFull)) return 0.95;
+            if (b.normTitle && contains(b.normTitle, a.normFull)) return 0.95;
+
+            // 양쪽 다 제목을 뽑았으면 제목끼리 비교 (같은 저자·같은 학술지의 다른 글을 구분하기 위해)
+            if (a.normTitle && b.normTitle) return bigramSimilarity(a.normTitle, b.normTitle);
+
+            return bigramSimilarity(a.normFull, b.normFull);
+        }
+
+        // 붙여넣은 사전 목록을 읽어 둔 것. 체크박스가 이 목록의 priority 를 바꿈
+        let prelistItems = [];
+
+        function parsePrelist(prelistText, previousItems) {
+            const lines = prelistText.split(/\n+/).map(l => l.trim()).filter(l => l.length > 5);
+
+            let items = lines.map(line => {
+                let text = line.replace(serialPrefix, '');
+                const marked = priorityMarker.test(text);
+                text = text.replace(priorityMarker, '').replace(emptyCheckbox, '').replace(serialPrefix, '').trim();
+                const info = extractCitationInfo(text);
+                return {
+                    text,
+                    marked,
+                    priority: false,
+                    normFull: normalizeForCompare(text),
+                    normTitle: normalizeForCompare(info.title),
+                    isForeign: isForeignCitation(text)
+                };
+            }).filter(item => item.normFull.length > 3);
+
+            items.forEach((item, i) => { item.number = i + 1; });
+
+            // 모든 줄에 표시가 있으면 글머리 기호로 보고 '먼저 볼 문헌' 표시로 치지 않음
+            const markedCount = items.filter(i => i.marked).length;
+            if (markedCount > 0 && markedCount < items.length) {
+                items.forEach(i => { i.priority = i.marked; });
+            }
+
+            // 목록을 고쳐서 다시 읽을 때, 이미 해 둔 체크는 그대로 둠
+            const previous = new Map((previousItems || []).map(i => [i.normFull, i.priority]));
+            items.forEach(i => {
+                if (previous.has(i.normFull)) i.priority = previous.get(i.normFull);
+            });
+
+            return items;
+        }
+
+        // 입력창 내용이 바뀔 때마다 목록을 다시 읽고 체크박스를 그림
+        function syncPrelist() {
+            const text = document.getElementById('prelistInput').value;
+            prelistItems = text.trim() ? parsePrelist(text, prelistItems) : [];
+            renderChecklist();
+        }
+
+        function renderChecklist() {
+            const area = document.getElementById('prelistCheckArea');
+            const list = document.getElementById('prelistChecklist');
+            area.style.display = prelistItems.length > 0 ? 'block' : 'none';
+            list.innerHTML = prelistItems.map((item, i) => `
+                <label class="pre-check${item.priority ? ' checked' : ''}">
+                    <input type="checkbox" data-index="${i}" ${item.priority ? 'checked' : ''}>
+                    <span>${item.number}. ${escapeHtml(item.text)}</span>
+                </label>`).join('');
+            const count = prelistItems.filter(i => i.priority).length;
+            document.getElementById('priorityCount').textContent = `(${count}개 체크됨)`;
+        }
+
+        function checkTopFive() {
+            prelistItems.forEach((item, i) => { item.priority = i < 5; });
+            renderChecklist();
+        }
+
+        function uncheckAll() {
+            prelistItems.forEach(item => { item.priority = false; });
+            renderChecklist();
+        }
+
+        document.getElementById('prelistInput').addEventListener('input', syncPrelist);
+        document.getElementById('prelistChecklist').addEventListener('change', function(e) {
+            const index = e.target.getAttribute('data-index');
+            if (index === null) return;
+            prelistItems[Number(index)].priority = e.target.checked;
+            renderChecklist();
+        });
+
+        // 최종 참고문헌(results) 각각에 .pre 를 붙이고, 요약 숫자를 돌려줌
+        function compareWithPrelist(results, preItems) {
+            if (!preItems || preItems.length === 0) return null;
+            preItems.forEach(item => { item.cited = false; });
+
+            results.forEach(result => {
+                const target = {
+                    normFull: normalizeForCompare(result.original.replace(serialPrefix, '')),
+                    normTitle: normalizeForCompare(result.title)
+                };
+                let best = null, bestScore = 0;
+                preItems.forEach(item => {
+                    const score = citationSimilarity(target, item);
+                    if (score > bestScore) { bestScore = score; best = item; }
+                });
+
+                let status = 'new';
+                if (bestScore >= compareSettings.matchThreshold) status = 'match';
+                else if (bestScore >= compareSettings.maybeThreshold) status = 'maybe';
+
+                result.isForeign = isForeignCitation(result.original);
+                result.pre = { status, item: status === 'new' ? null : best, score: bestScore };
+                if (status === 'match') best.cited = true;
+            });
+
+            const priorityItems = preItems.filter(i => i.priority);
+            const newOnes = results.filter(r => r.pre.status === 'new');
+
+            return {
+                preItems,
+                preTotal: preItems.length,
+                preCited: preItems.filter(i => i.cited).length,
+                priorityTotal: priorityItems.length,
+                priorityCited: priorityItems.filter(i => i.cited).length,
+                priorityUncited: priorityItems.filter(i => !i.cited),
+                maybeCount: results.filter(r => r.pre.status === 'maybe').length,
+                newCount: newOnes.length,
+                newForeignCount: newOnes.filter(r => r.isForeign).length,
+                preForeignCount: preItems.filter(i => i.isForeign).length,
+                finalForeignCount: results.filter(r => r.isForeign).length,
+                finalTotal: results.length
+            };
+        }
+
+        function renderCompareSummary(c) {
+            let html = `<div class="compare-summary">
+                <strong>사전 제출 목록 대조</strong><br>
+                사전 목록 ${c.preTotal}개 중 <strong>${c.preCited}개</strong> 인용`;
+
+            if (c.priorityTotal > 0) {
+                html += `<br>먼저 볼 문헌 ${c.priorityTotal}개 중 <strong>${c.priorityCited}개</strong> 인용`;
+            }
+
+            html += `<br>사전 목록에 없는 문헌 <strong>${c.newCount}개</strong>`;
+            if (c.newCount > 0) html += ` (한글 표기가 없는 문헌 ${c.newForeignCount}개)`;
+            if (c.maybeCount > 0) html += `<br>비슷하지만 직접 확인이 필요한 문헌 ${c.maybeCount}개`;
+
+            html += `<br>한글 표기가 없는 문헌: 사전 목록 ${c.preForeignCount}/${c.preTotal}개 → 최종 ${c.finalForeignCount}/${c.finalTotal}개`;
+            html += `</div>`;
+            return html;
+        }
+
+        function renderPrelistInfo(result) {
+            if (!result.pre) return '';
+            const pre = result.pre;
+
+            if (pre.status === 'match') {
+                return `<div class="prelist-info">사전 목록 ${pre.item.number}번과 일치${pre.item.priority ? ' · ★ 먼저 볼 문헌' : ''}</div>`;
+            }
+            if (pre.status === 'maybe') {
+                return `<div class="prelist-info maybe">사전 목록 ${pre.item.number}번과 비슷함 — 직접 확인
+                    <span class="pre-text">${escapeHtml(pre.item.text)}</span></div>`;
+            }
+            return `<div class="prelist-info new">사전 목록에 없음 (새로 추가된 문헌)</div>`;
+        }
+
+        function displayResults(results, flaggedCount, yearDist, serialNum, comparison) {
             const summaryBox = document.getElementById('summaryBox');
             
             let globalPatterns = [];
@@ -3459,8 +3792,25 @@
                 `;
             }
             
+            if (comparison) {
+                summaryBox.innerHTML += renderCompareSummary(comparison);
+            }
+
             const resultsList = document.getElementById('resultsList');
             resultsList.innerHTML = '';
+
+            // 먼저 볼 문헌 중 최종 참고문헌에 없는 것
+            if (comparison && comparison.priorityUncited.length > 0) {
+                const uncitedDiv = document.createElement('div');
+                uncitedDiv.className = 'result-item';
+                uncitedDiv.innerHTML = `
+                    <details class="uncited-box">
+                        <summary>먼저 볼 문헌 중 인용되지 않은 ${comparison.priorityUncited.length}개</summary>
+                        <ul>${comparison.priorityUncited.map(i => `<li>${i.number}번. ${escapeHtml(i.text)}</li>`).join('')}</ul>
+                    </details>
+                `;
+                resultsList.appendChild(uncitedDiv);
+            }
             
             if (globalPatterns.length > 0) {
                 const globalDiv = document.createElement('div');
@@ -3496,6 +3846,7 @@
                         ${result.patterns.length > 0 ? '<span class="status-badge badge-invalid">확인 필요</span>' : ''}
                     </div>
                     ${patternInfo}
+                    ${renderPrelistInfo(result)}
                     <div style="margin-top: 12px;">
                         <a href="${googleUrl}" target="_blank" class="search-link">Google 검색</a>
                         <a href="${scholarUrl}" target="_blank" class="search-link" style="margin-left: 10px;">Google Scholar 검색</a>
@@ -3508,18 +3859,66 @@
         
         function clearInput() {
             document.getElementById('citationInput').value = '';
+            document.getElementById('prelistInput').value = '';
+            document.getElementById('studentName').value = '';
+            prelistItems = [];
+            renderChecklist();
             document.getElementById('results').style.display = 'none';
-}
-        // 검증 시작 버튼 이벤트 
-document.getElementById('verifyBtn').addEventListener('click', verifyCitations);
+        }
 
-// Enter 키로도 검증 가능
-document.getElementById('citationInput').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        verifyCitations();
-    }
-});
+        // ============================================================
+        // ★ 결과 저장: 지금 보이는 검증 결과를 HTML 파일 하나로 내려받음
+        //   (파일은 이 컴퓨터에만 저장되고, 어디로도 전송되지 않음)
+        // ============================================================
+        function downloadResults() {
+            const name = document.getElementById('studentName').value.trim();
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+            let prelistHtml = '';
+            if (prelistItems.length > 0) {
+                prelistHtml = `
+                    <h3 style="margin: 30px 0 12px;">사전 제출 목록 (★ 먼저 볼 문헌):</h3>
+                    <div class="result-item"><ol style="margin-left: 20px; line-height: 1.8; font-size: 14px;">
+                        ${prelistItems.map(i => `<li>${i.priority ? '★ ' : ''}${escapeHtml(i.text)}${i.cited ? ' — 인용됨' : ''}</li>`).join('')}
+                    </ol></div>`;
+            }
+
+            const page = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>No Hallu 검증 결과${name ? ' - ' + escapeHtml(name) : ''} (${date})</title>
+<style>${document.querySelector('style').textContent}
+body { display: block; } .container { margin: 0 auto; }</style>
+</head>
+<body>
+<div class="container">
+    <div class="saved-meta">
+        <strong>${name ? escapeHtml(name) : '이름 없음'}</strong><br>
+        No Hallu 검증 결과 · ${date} ${pad(now.getHours())}:${pad(now.getMinutes())}
+    </div>
+    <div class="summary-box">${document.getElementById('summaryBox').innerHTML}</div>
+    <h3 style="margin-bottom: 20px;">상세 검증 결과:</h3>
+    <div>${document.getElementById('resultsList').innerHTML}</div>
+    ${prelistHtml}
+</div>
+</body>
+</html>`;
+
+            const safeName = name.replace(/[\\/:*?"<>|\s]+/g, '_');
+            const fileName = `NoHallu_${safeName ? safeName + '_' : ''}${date}.html`;
+
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([page], { type: 'text/html;charset=utf-8' }));
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        }
 </script>
 </body>
 </html>
